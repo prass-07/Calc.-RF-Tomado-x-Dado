@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<!-- saved from url=(0043)https://www.lncc.br/~borges/php/testar.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Taxa de Juros - Tomado vs Dado</title>
+    <script src="./index_files/chart.js.download"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        input {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn-simular {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 40px;
+        }
+        
+        .btn-simular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-simular:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .result-card h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #cbd5e0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        .result-value {
+            color: #2d3748;
+            font-weight: 700;
+        }
+        
+        .result-value.positive {
+            color: #48bb78;
+        }
+        
+        .result-value.negative {
+            color: #f56565;
+        }
+        
+        .chart-container {
+            background: #f7fafc;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .chart-container h3 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .info-box {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #4299e1;
+        }
+        
+        .info-box h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>&#128176; Simulador de Taxa de Juros</h1>
+        <p class="subtitle">Simule cenários de TOMADO vs DADO no mercado de juros</p>
+        
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="taxaInicial">&#128202; Taxa Inicial (%)</label>
+                <input type="number" id="taxaInicial" value="15" step="0.01" min="0">
+            </div>
+            
+            <div class="input-group">
+                <label for="taxaFinal">&#128200; Taxa Final (%)</label>
+                <input type="number" id="taxaFinal" value="14.5" step="0.01" min="0">
+            </div>
+            
+            <div class="input-group">
+                <label for="valorFace">&#128181; Valor de Face (R$)</label>
+                <input type="number" id="valorFace" value="100000" step="1000" min="0">
+            </div>
+            
+            <div class="input-group">
+                <label for="diasUteis">&#128197; Dias Úteis até Vencimento</label>
+                <input type="number" id="diasUteis" value="252" step="1" min="1">
+            </div>
+            
+            <div class="input-group">
+                <label for="quantidade">&#128290; Quantidade de Contratos</label>
+                <input type="number" id="quantidade" value="100" step="1" min="1">
+            </div>
+        </div>
+        
+        <button class="btn-simular" onclick="simular()">&#128640; Simular Cenário</button>
+        
+        <div class="results" id="results" style="display: grid;">
+            <div class="result-card">
+                <h3>&#128204; Dados Iniciais</h3>
+                <div class="result-item">
+                    <span class="result-label">PU Inicial:</span>
+                    <span class="result-value" id="puInicial">R$&nbsp;85.470,09</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">PU Final:</span>
+                    <span class="result-value" id="puFinal">R$&nbsp;90.909,09</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Variação PU:</span>
+                    <span class="result-value" id="variacaoPU">R$&nbsp;5.439,01 (6.36%)</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Variação Taxa:</span>
+                    <span class="result-value" id="variacaoTaxa">-7.00%</span>
+                </div>
+            </div>
+            
+            <div class="result-card" style="border-left-color: #48bb78;">
+                <h3>&#9989; TOMADO (Comprado)</h3>
+                <div class="result-item">
+                    <span class="result-label">Posição:</span>
+                    <span class="result-value">COMPRADO</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ganha quando:</span>
+                    <span class="result-value">Taxa CAI &#11015;&#65039;</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Resultado por contrato:</span>
+                    <span class="result-value positive" id="resultadoTomadoUnit">R$&nbsp;5.439,01</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Resultado Total:</span>
+                    <span class="result-value positive" id="resultadoTomadoTotal">R$&nbsp;543.900,54</span>
+                </div>
+            </div>
+            
+            <div class="result-card" style="border-left-color: #f56565;">
+                <h3>&#10060; DADO (Vendido)</h3>
+                <div class="result-item">
+                    <span class="result-label">Posição:</span>
+                    <span class="result-value">VENDIDO</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ganha quando:</span>
+                    <span class="result-value">Taxa SOBE &#11014;&#65039;</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Resultado por contrato:</span>
+                    <span class="result-value negative" id="resultadoDadoUnit">-R$&nbsp;5.439,01</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Resultado Total:</span>
+                    <span class="result-value negative" id="resultadoDadoTotal">-R$&nbsp;543.900,54</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container" id="chartContainer" style="display: block;">
+            <h3>&#128202; Comparação Visual: TOMADO vs DADO</h3>
+            <canvas id="myChart" style="box-sizing: border-box; display: block; height: 530px; width: 1060px;" width="1325" height="662"></canvas>
+        </div>
+        
+        <div class="info-box">
+            <h4>&#128161; Como Interpretar:</h4>
+            <p><strong>TOMADO (Verde):</strong> Você comprou o contrato. Lucra quando a taxa CAI (PU sobe).</p>
+            <p><strong>DADO (Vermelho):</strong> Você vendeu o contrato. Lucra quando a taxa SOBE (PU cai).</p>
+            <p><strong>Relação Inversa:</strong> Taxa e PU sempre se movem em direções opostas!</p>
+        </div>
+    </div>
+    
+    <script>
+        let myChart = null;
+        
+        function calcularPU(valorFace, taxa, diasUteis) {
+            const anos = diasUteis / 252;
+            return valorFace / Math.pow(1 + taxa / 100, anos);
+        }
+        
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        
+        function simular() {
+            // Obter valores dos inputs
+            const taxaInicial = parseFloat(document.getElementById('taxaInicial').value);
+            const taxaFinal = parseFloat(document.getElementById('taxaFinal').value);
+            const valorFace = parseFloat(document.getElementById('valorFace').value);
+            const diasUteis = parseFloat(document.getElementById('diasUteis').value);
+            const quantidade = parseFloat(document.getElementById('quantidade').value);
+            
+            // Calcular PUs
+            const puInicial = calcularPU(valorFace, taxaInicial, diasUteis);
+            const puFinal = calcularPU(valorFace, taxaFinal, diasUteis);
+            
+            // Calcular variações
+            const variacaoPU = puFinal - puInicial;
+            const variacaoTaxa = taxaFinal - taxaInicial;
+            const variacaoPUPerc = (variacaoPU / puInicial) * 100;
+            
+            // Resultados TOMADO (comprado - ganha quando PU sobe)
+            const resultadoTomadoUnit = variacaoPU;
+            const resultadoTomadoTotal = resultadoTomadoUnit * quantidade;
+            
+            // Resultados DADO (vendido - ganha quando PU cai)
+            const resultadoDadoUnit = -variacaoPU;
+            const resultadoDadoTotal = resultadoDadoUnit * quantidade;
+            
+            // Atualizar interface
+            document.getElementById('puInicial').textContent = formatarMoeda(puInicial);
+            document.getElementById('puFinal').textContent = formatarMoeda(puFinal);
+            document.getElementById('variacaoPU').textContent = `${formatarMoeda(variacaoPU)} (${variacaoPUPerc.toFixed(2)}%)`;
+            document.getElementById('variacaoTaxa').textContent = `${variacaoTaxa > 0 ? '+' : ''}${variacaoTaxa.toFixed(2)}%`;
+            
+            // TOMADO
+            const tomadoUnitEl = document.getElementById('resultadoTomadoUnit');
+            tomadoUnitEl.textContent = formatarMoeda(resultadoTomadoUnit);
+            tomadoUnitEl.className = 'result-value ' + (resultadoTomadoUnit >= 0 ? 'positive' : 'negative');
+            
+            const tomadoTotalEl = document.getElementById('resultadoTomadoTotal');
+            tomadoTotalEl.textContent = formatarMoeda(resultadoTomadoTotal);
+            tomadoTotalEl.className = 'result-value ' + (resultadoTomadoTotal >= 0 ? 'positive' : 'negative');
+            
+            // DADO
+            const dadoUnitEl = document.getElementById('resultadoDadoUnit');
+            dadoUnitEl.textContent = formatarMoeda(resultadoDadoUnit);
+            dadoUnitEl.className = 'result-value ' + (resultadoDadoUnit >= 0 ? 'positive' : 'negative');
+            
+            const dadoTotalEl = document.getElementById('resultadoDadoTotal');
+            dadoTotalEl.textContent = formatarMoeda(resultadoDadoTotal);
+            dadoTotalEl.className = 'result-value ' + (resultadoDadoTotal >= 0 ? 'positive' : 'negative');
+            
+            // Mostrar resultados
+            document.getElementById('results').style.display = 'grid';
+            document.getElementById('chartContainer').style.display = 'block';
+            
+            // Criar/atualizar gráfico
+            criarGrafico(resultadoTomadoTotal, resultadoDadoTotal);
+        }
+        
+        function criarGrafico(tomado, dado) {
+            const ctx = document.getElementById('myChart').getContext('2d');
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+            
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['TOMADO (Comprado)', 'DADO (Vendido)'],
+                    datasets: [{
+                        label: 'Resultado Total (R$)',
+                        data: [tomado, dado],
+                        backgroundColor: [
+                            tomado >= 0 ? 'rgba(72, 187, 120, 0.8)' : 'rgba(245, 101, 101, 0.8)',
+                            dado >= 0 ? 'rgba(72, 187, 120, 0.8)' : 'rgba(245, 101, 101, 0.8)'
+                        ],
+                        borderColor: [
+                            tomado >= 0 ? 'rgba(72, 187, 120, 1)' : 'rgba(245, 101, 101, 1)',
+                            dado >= 0 ? 'rgba(72, 187, 120, 1)' : 'rgba(245, 101, 101, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value.toLocaleString('pt-BR');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Simular automaticamente ao carregar
+        window.onload = function() {
+            simular();
+        };
+    </script>
+
+</body></html>
